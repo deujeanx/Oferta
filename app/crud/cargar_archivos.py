@@ -221,42 +221,47 @@ def insertar_estado_normas(db: Session, df_normas):
     insertados = 0
     errores = []
 
-    for idx, row in df_normas.iterrows():
-        try:
-            data = {
-                "cod_programa": _to_int_safe(row.get("cod_programa")),
-                "cod_version": _safe_val(row.get("cod_version")),
-                "fecha_elaboracion": _parse_date(row.get("fecha_elaboracion")),
-                "anio": _to_int_safe(row.get("anio")),
-                "red_conocimiento": _safe_val(row.get("red_conocimiento")),
-                "nombre_ncl": _safe_val(row.get("nombre_ncl")),
-                "cod_ncl": _to_int_safe(row.get("cod_ncl")),
-                "ncl_version": _to_int_safe(row.get("ncl_version")),
-                "norma_corte_noviembre": _safe_val(row.get("norma_corte_noviembre")),
-                "version": _safe_val(row.get("version_norma")),
-                "norma_version": _safe_val(row.get("norma_version")),
-                "mesa_sectorial": _safe_val(row.get("mesa_sectorial")),
-                "tipo_norma": _safe_val(row.get("tipo_norma")),
-                "observacion": _safe_val(row.get("observacion")),
-                "fecha_revision": _parse_date(row.get("fecha_revision")),
-                "tipo_competencia": _safe_val(row.get("tipo_competencia")),
-                "vigencia": _safe_val(row.get("vigencia")),
-                "fecha_indice": _parse_date(row.get("fecha_indice")),
-            }
+    df = df_normas.to_dict()
 
-            db.execute(insert_sql, data)
-            insertados += 1
+    print(df['cod_programa'])
 
-        except SQLAlchemyError as e:
-            db.rollback()
-            errores.append(
-                {"fila": idx + 1, "error": str(e)}
-            )
-            logger.exception(f"Error insertando norma en fila {idx+1}: {e}")
+    try:
+            
+        data = {
+            "cod_programa": df['cod_programa'],
+            "cod_version": df['cod_version'],
+            "fecha_elaboracion": df['fecha_elaboracion'],
+            "anio": df['anio'],
+            "red_conocimiento": df['red_conocimiento'],
+            "nombre_ncl": df['nombre_ncl'],
+            "cod_ncl": df['cod_ncl'],
+            "ncl_version": df['ncl_version'],
+            "norma_corte_noviembre": df['norma_corte_noviembre'],
+            "version": df['version'],
+            "norma_version": df['norma_version'],
+            "mesa_sectorial": df['mesa_sectorial'],
+            "tipo_norma": df['tipo_norma'],
+            "observacion": df['observacion'],
+            "fecha_revision": df['fecha_revision'],
+            "tipo_competencia": df['tipo_competencia'],
+            "vigencia": df['vigencia'],
+            "fecha_indice": df['fecha_elaboracion_2'],
+        }
+
+        db.execute(insert_sql, data)
+        insertados += 1
+
+    except SQLAlchemyError as e:
+        db.rollback()
+        errores.append(
+            {"error": str(e)}
+        )
+        logger.exception(f"Error insertando norma en fila: {e}")
 
     # Confirmar la transacción
     try:
         db.commit()
+
     except SQLAlchemyError as e:
         db.rollback()
         errores.append({"error_commit": str(e)})
@@ -267,3 +272,55 @@ def insertar_estado_normas(db: Session, df_normas):
         "registros_cargados": insertados,
         "errores": errores
     }
+
+
+    # for row in df:
+        
+    #     print(row)
+
+    #     try:
+            
+    #         data = {
+    #             "cod_programa": _to_int_safe(row.get("cod_programa")),
+    #             "cod_version": _safe_val(row.get("cod_version")),
+    #             "fecha_elaboracion": _parse_date(row.get("fecha_elaboracion")),
+    #             "anio": _to_int_safe(row.get("anio")),
+    #             "red_conocimiento": _safe_val(row.get("red_conocimiento")),
+    #             "nombre_ncl": _safe_val(row.get("nombre_ncl")),
+    #             "cod_ncl": _to_int_safe(row.get("cod_ncl")),
+    #             "ncl_version": _to_int_safe(row.get("ncl_version")),
+    #             "norma_corte_noviembre": _safe_val(row.get("norma_corte_noviembre")),
+    #             "version": _safe_val(row.get("version_norma")),
+    #             "norma_version": _safe_val(row.get("norma_version")),
+    #             "mesa_sectorial": _safe_val(row.get("mesa_sectorial")),
+    #             "tipo_norma": _safe_val(row.get("tipo_norma")),
+    #             "observacion": _safe_val(row.get("observacion")),
+    #             "fecha_revision": _parse_date(row.get("fecha_revision")),
+    #             "tipo_competencia": _safe_val(row.get("tipo_competencia")),
+    #             "vigencia": _safe_val(row.get("vigencia")),
+    #             "fecha_indice": _parse_date(row.get("fecha_indice")),
+    #         }
+
+    #         db.execute(insert_sql, data)
+    #         insertados += 1
+
+    #     except SQLAlchemyError as e:
+    #         db.rollback()
+    #         errores.append(
+    #             {"fila": idx + 1, "error": str(e)}
+    #         )
+    #         logger.exception(f"Error insertando norma en fila {idx+1}: {e}")
+
+    # # Confirmar la transacción
+    # try:
+    #     db.commit()
+    # except SQLAlchemyError as e:
+    #     db.rollback()
+    #     errores.append({"error_commit": str(e)})
+    #     logger.exception("Error al confirmar la transacción")
+
+    # return {
+    #     "mensaje": "Carga finalizada",
+    #     "registros_cargados": insertados,
+    #     "errores": errores
+    # }

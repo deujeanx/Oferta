@@ -19,78 +19,81 @@ async def upload_estado_normas(
     df = pd.read_excel(
         BytesIO(contents),
         engine="openpyxl",
+        usecols=[
+            'COD PROGRAMA', 'VERSIÓN PROG', 'CODIGO VERSION', 'TIPO PROGRAMA', 'NIVEL DE FORMACIÓN', 'NOMBRE PROGRAMA', 'ESTADO PROGRAMA', 'Fecha Elaboracion', 'Año', 'RED CONOCIMIENTO', 'NOMBRE_NCL', 'NOMBRE_NCL', 'NCL CODIGO', 'NCL VERSION', 'Norma corte a NOVIEMBRE', 'Versión', 'Norma - Versión', 'Mesa Sectorial', 'Tipo de Norma', 'Observación', 'Fecha de revisión', 'Tipo de competencia', 'Vigencia', 'Fecha de Elaboración'
+        ],
         dtype=str
     )
 
     # Normalizar encabezados
-    df.columns = df.columns.str.strip().str.upper()
+    # df.columns = df.columns.str.strip().str.upper()
 
-    print("\nCOLUMNAS DETECTADAS:")
-    print(df.columns.tolist(), "\n")
+    # print("\nCOLUMNAS DETECTADAS:")
+    # print(df.columns.tolist(), "\n")
 
     # ====== MAPEO HACIA LOS CAMPOS EXACTOS DEL CRUD / TABLA ======
-    mapping = {
+    df = df.rename(columns = {
         "COD PROGRAMA": "cod_programa",
         "VERSIÓN PROG": "version_programa",
-        "CODIGO VERSION": "codigo_version",
+        "CODIGO VERSION": "cod_version",
         "TIPO PROGRAMA": "tipo_programa",
         "NIVEL DE FORMACIÓN": "nivel_formacion",
         "NOMBRE PROGRAMA": "nombre_programa",
         "ESTADO PROGRAMA": "estado_programa",
-        "FECHA ELABORACION": "fecha_elaboracion",
-        "AÑO": "anio",
+        "Fecha Elaboracion": "fecha_elaboracion",
+        "Año": "anio",
         "RED CONOCIMIENTO": "red_conocimiento",
         "NOMBRE_NCL": "nombre_ncl",
-        "NCL CODIGO": "ncl_codigo",
+        "NCL CODIGO": "cod_ncl",
         "NCL VERSION": "ncl_version",
-        "NORMA CORTE A NOVIEMBRE": "norma_corte_noviembre",
-        "VERSIÓN": "version",
-        "NORMA - VERSIÓN": "norma_version",
-        "MESA SECTORIAL": "mesa_sectorial",
-        "TIPO DE NORMA": "tipo_norma",
-        "OBSERVACIÓN": "observacion",
-        "FECHA DE REVISIÓN": "fecha_revision",
-        "TIPO DE COMPETENCIA": "tipo_competencia",
-        "VIGENCIA": "vigencia",
-        "FECHA DE ELABORACIÓN": "fecha_elaboracion_2",
-    }
+        "Norma corte a NOVIEMBRE": "norma_corte_noviembre",
+        "Versión": "version",
+        "Norma - Versión": "norma_version",
+        "Mesa Sectorial": "mesa_sectorial",
+        "Tipo de Norma": "tipo_norma",
+        "Observación": "observacion",
+        "Fecha de revisión": "fecha_revision",
+        "Tipo de competencia": "tipo_competencia",
+        "Vigencia": "vigencia",
+        "Fecha de Elaboración": "fecha_elaboracion_2",
+    })
 
-    # Renombrar columnas según mapping
-    df = df.rename(columns=mapping)
+    # # Renombrar columnas según mapping
+    # df = df.rename(columns=mapping)
 
-    # Reemplazar NaN por None
-    df = df.where(pd.notnull(df), None)
+    # # Reemplazar NaN por None
+    # df = df.where(pd.notnull(df), None)
 
-    # Campos obligatorios según tu base
-    columnas_obligatorias = [
-        "cod_programa",
-        "codigo_version",
-        "anio",
-        "nombre_ncl",
-        "ncl_codigo",
-        "ncl_version",
-        "mesa_sectorial",
-        "tipo_norma",
-        "vigencia"
-    ]
+    # # Campos obligatorios según tu base
+    # columnas_obligatorias = [
+    #     "cod_programa",
+    #     "codigo_version",
+    #     "anio",
+    #     "nombre_ncl",
+    #     "ncl_codigo",
+    #     "ncl_version",
+    #     "mesa_sectorial",
+    #     "tipo_norma",
+    #     "vigencia"
+    # ]
 
-    faltantes = [c for c in columnas_obligatorias if c not in df.columns]
+    # faltantes = [c for c in columnas_obligatorias if c not in df.columns]
 
-    if faltantes:
-        return {
-            "error": "Faltan columnas requeridas para cargar Estado de Normas",
-            "faltantes": faltantes,
-            "columnas_recibidas": df.columns.tolist()
-        }
+    # if faltantes:
+    #     return {
+    #         "error": "Faltan columnas requeridas para cargar Estado de Normas",
+    #         "faltantes": faltantes,
+    #         "columnas_recibidas": df.columns.tolist()
+    #     }
 
     cargados = 0
     errores = []
+    
 
     # ====== PROCESAR FILAS UNA A UNA ======
     for index, row in df.iterrows():
         try:
-            data = row.to_dict()
-            insertar_estado_normas(db, data)
+            insertar_estado_normas(db, row)
             cargados += 1
 
         except Exception as e:
